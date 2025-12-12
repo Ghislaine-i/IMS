@@ -1,0 +1,14 @@
+:root{--bg:#f6f6f6;--text:#111;--card:#fff}
+[data-theme='dark']{--bg:#111;--text:#eee;--card:#222}
+*{box-sizing:border-box}
+body{font-family:system-ui,Segoe UI,Roboto,Arial;background:var(--bg);color:var(--text);margin:0}
+.container{max-width:900px;margin:24px auto;padding:16px;background:transparent}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:12px 24px;background:var(--card);}
+form{display:flex;gap:8px;flex-wrap:wrap}
+input,select,button{padding:8px;border:1px solid #ccc;border-radius:6px}
+ul{list-style:none;padding:0}
+li.card{background:var(--card);margin:8px 0;padding:10px;border-radius:8px;display:flex;justify-content:space-between;align-items:center}
+.controls{display:flex;justify-content:space-between;align-items:center}
+.admin{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+small.msg{color:green}
+button{cursor:pointer}
