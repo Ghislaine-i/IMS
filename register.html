@@ -1,25 +1,142 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Register - IMS</title>
-    <link rel="stylesheet" href="style.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Inventory Management System</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main class="container">
-    <h1>Register</h1>
-    <form id="registerForm">
-        <label>Username<input name="username" required/></label>
-        <label>Names<input name="names" required/></label>
-        <label>Phone<input name="phone" required/></label>
-        <label>Password<input name="password" type="password" required/></label>
-        <button type="submit">Register</button>
-    </form>
-    <p id="msg"></p>
-    <p>Already have an account? <a href="login.html">Login</a></p>
-    <button id="toggleTheme">Toggle Theme (Ctrl+D)</button>
-</main>
+<div class="container">
+    <div class="form-wrapper">
+        <h1>Create Account</h1>
+        <form id="registerForm" onsubmit="return false;">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required>
+            </div>
+            <div class="form-group">
+                <label for="names">Full Name</label>
+                <input type="text" id="names" name="names" required>
+            </div>
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input type="tel" id="phone" name="phone" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+            <div class="form-group">
+                <label for="confirmPassword">Confirm Password</label>
+                <input type="password" id="confirmPassword" name="confirmPassword" required>
+            </div>
+            <div id="message" class="message"></div>
+            <button type="submit" class="btn btn-primary">Register</button>
+            <p class="form-footer">Already have an account? <a href="#" onclick="goToLogin(); return false;">Login here</a></p>
+        </form>
+    </div>
+</div>
 <script src="script.js"></script>
+<script>
+    function goToLogin() {
+        document.body.innerHTML = `
+                <div class="container">
+                    <div class="form-wrapper">
+                        <h1>Welcome Back</h1>
+                        <form id="loginForm" onsubmit="return false;">
+                            <div class="form-group">
+                                <label for="username">Username</label>
+                                <input type="text" id="username" name="username" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="password">Password</label>
+                                <input type="password" id="password" name="password" required>
+                            </div>
+                            <div id="message" class="message"></div>
+                            <button type="submit" class="btn btn-primary">Login</button>
+                            <p class="form-footer">Don't have an account? <a href="#" onclick="location.reload(); return false;">Register here</a></p>
+                        </form>
+                    </div>
+                </div>
+            `;
+        initLoginForm();
+    }
+
+    function initLoginForm() {
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            const user = users.find(u => u.username === username && u.password === password);
+
+            if (!user) {
+                showMessage('Invalid username or password', 'error');
+                return;
+            }
+
+            localStorage.setItem('currentUser', username);
+            showMessage('Login successful! Redirecting...', 'success');
+
+            setTimeout(() => {
+                if (user.role === 'admin') {
+                    loadAdminPage();
+                } else {
+                    loadInventoryPage();
+                }
+            }, 1000);
+        });
+    }
+
+    document.getElementById('registerForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const username = document.getElementById('username').value.trim();
+        const names = document.getElementById('names').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+        const password = document.getElementById('password').value;
+        const confirmPassword = document.getElementById('confirmPassword').value;
+
+        if (!names.match(/^[A-Za-z\s]+$/)) {
+            showMessage('Full name must contain only letters', 'error');
+            return;
+        }
+
+        if (password !== confirmPassword) {
+            showMessage('Passwords do not match', 'error');
+            return;
+        }
+
+        if (password.length < 6) {
+            showMessage('Password must be at least 6 characters', 'error');
+            return;
+        }
+
+        let users = JSON.parse(localStorage.getItem('users')) || [];
+
+        if (users.find(u => u.username === username)) {
+            showMessage('Username already exists', 'error');
+            return;
+        }
+
+        users.push({
+            username,
+            names,
+            phone,
+            password,
+            role: 'user'
+        });
+
+        localStorage.setItem('users', JSON.stringify(users));
+        showMessage('Registration successful! Redirecting to login...', 'success');
+
+        setTimeout(() => {
+            goToLogin();
+        }, 2000);
+    });
+</script>
 </body>
 </html>
